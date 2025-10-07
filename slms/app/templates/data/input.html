@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Data Input{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Data Input Form</h2>
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Enter Your Data</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('data_processor.data_input') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control") }}
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.title.errors[0] }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows=3) }}
+                            <div class="form-text">Brief description of your data (optional)</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.data_type.label(class="form-label") }}
+                                {{ form.data_type(class="form-select") }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.value.label(class="form-label") }}
+                                {{ form.value(class="form-control") }}
+                                <div id="valueHelp" class="form-text">
+                                    Enter a {{ form.data_type.data or 'value' }}
+                                </div>
+                                {% if form.value.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.value.errors[0] }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Update help text when data type changes
+document.getElementById('data_type').addEventListener('change', function() {
+    const type = this.value;
+    const helpText = document.getElementById('valueHelp');
+    let example = '';
+    
+    switch(type) {
+        case 'number':
+            example = 'e.g., 42';
+            break;
+        case 'date':
+            example = 'e.g., 2023-01-01';
+            break;
+        case 'boolean':
+            example = 'Enter true or false';
+            break;
+        default:
+            example = 'Enter some text';
+    }
+    
+    helpText.textContent = `Enter a ${type} (${example})`;
+});
+</script>
+{% endblock %}
+{% endblock %}

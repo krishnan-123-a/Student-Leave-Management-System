@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Leave - Student - SLMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">Apply for Leave</h4>
+                        <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Please fill out the form below to apply for leave. All fields marked with <span class="text-danger">*</span> are required.
+                    </div>
+
+                    <form method="POST" action="{{ url_for('student.apply_leave') }}" enctype="multipart/form-data" id="leaveForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.leave_type.label(class="form-label") }} <span class="text-danger">*</span>
+                                    {{ form.leave_type(class="form-select" + (" is-invalid" if form.leave_type.errors else "")) }}
+                                    {% if form.leave_type.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ form.leave_type.errors[0] }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Select the type of leave you're applying for</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.faculty_id.label(class="form-label") }} <span class="text-danger">*</span>
+                                    {{ form.faculty_id(class="form-select" + (" is-invalid" if form.faculty_id.errors else "")) }}
+                                    {% if form.faculty_id.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ form.faculty_id.errors[0] }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Select your faculty advisor</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.start_date.label(class="form-label") }} <span class="text-danger">*</span>
+                                    <div class="input-group">
+                                        {{ form.start_date(class="form-control datepicker" + (" is-invalid" if form.start_date.errors else ""), 
+                                            placeholder="Select start date") }}
+                                        <span class="input-group-text">
+                                            <i class="bi bi-calendar"></i>
+                                        </span>
+                                    </div>
+                                    {% if form.start_date.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.start_date.errors[0] }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.end_date.label(class="form-label") }} <span class="text-danger">*</span>
+                                    <div class="input-group">
+                                        {{ form.end_date(class="form-control datepicker" + (" is-invalid" if form.end_date.errors else ""), 
+                                            placeholder="Select end date") }}
+                                        <span class="input-group-text">
+                                            <i class="bi bi-calendar"></i>
+                                        </span>
+                                    </div>
+                                    {% if form.end_date.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.end_date.errors[0] }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted" id="durationText">Duration: 0 days</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-group">
+                                {{ form.reason.label(class="form-label") }} <span class="text-danger">*</span>
+                                {{ form.reason(class="form-control" + (" is-invalid" if form.reason.errors else ""), 
+                                    rows="4", placeholder="Please provide a detailed reason for your leave") }}
+                                {% if form.reason.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.reason.errors[0] }}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Be specific about the reason for your leave</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-group">
+                                {{ form.document.label(class="form-label") }}
+                                {{ form.document(class="form-control" + (" is-invalid" if form.document.errors else "")) }}
+                                {% if form.document.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.document.errors[0] }}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    Upload supporting documents (if any). Allowed formats: PDF, JPG, PNG (Max: 5MB)
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Important Notes</h6>
+                            <ul class="mb-0">
+                                <li>Submit your leave application at least 3 days before the leave start date</li>
+                                <li>Emergency leaves require immediate notification to your faculty advisor</li>
+                                <li>All leaves are subject to approval by your faculty advisor</li>
+                                <li>You will be notified via email once your leave is processed</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="reset" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-x-circle me-1"></i> Reset
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send-check me-1"></i> Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Leave Balance Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="bi bi-calendar-check me-2"></i>My Leave Balance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Leave Type</th>
+                                    <th class="text-end">Remaining</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Casual Leave</td>
+                                    <td class="text-end">{{ leave_balance.casual_remaining }}/{{ leave_balance.casual_total }}</td>
+                                    <td class="text-end">{{ leave_balance.casual_total }} days</td>
+                                </tr>
+                                <tr>
+                                    <td>Medical Leave</td>
+                                    <td class="text-end">{{ leave_balance.medical_remaining }}/{{ leave_balance.medical_total }}</td>
+                                    <td class="text-end">{{ leave_balance.medical_total }} days</td>
+                                </tr>
+                                <tr>
+                                    <td>Vacation</td>
+                                    <td class="text-end">{{ leave_balance.vacation_remaining }}/{{ leave_balance.vacation_total }}</td>
+                                    <td class="text-end">{{ leave_balance.vacation_total }} days</td>
+                                </tr>
+                                <tr class="table-light fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end">{{ leave_balance.total_remaining }}/{{ leave_balance.total }}</td>
+                                    <td class="text-end">{{ leave_balance.total }} days</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-2">
+                        <a href="{{ url_for('student.leave_balance') }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-graph-up"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upcoming Holidays -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="bi bi-calendar3 me-2"></i>Upcoming Holidays</h6>
+                </div>
+                <div class="card-body p-0">
+                    {% if upcoming_holidays %}
+                        <div class="list-group list-group-flush">
+                            {% for holiday in upcoming_holidays %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ holiday.name }}</h6>
+                                    <small class="text-muted">{{ holiday.date|format_date('short') }}</small>
+                                </div>
+                                <small class="text-muted">{{ holiday.description }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center p-4 text-muted">
+                            <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                            No upcoming holidays
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="bi bi-link-45deg me-2"></i>Quick Links</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="bi bi-file-earmark-text me-2"></i> Leave Policy
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="bi bi-question-circle me-2"></i> Help & Support
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="bi bi-telephone me-2"></i> Contact Faculty
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Include Flatpickr CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize date pickers
+    const startDatePicker = flatpickr("#start_date", {
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        onChange: function(selectedDates, dateStr, instance) {
+            endDatePicker.set('minDate', dateStr);
+            calculateDuration();
+        }
+    });
+    
+    const endDatePicker = flatpickr("#end_date", {
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        onChange: function(selectedDates, dateStr, instance) {
+            calculateDuration();
+        }
+    });
+    
+    // Calculate duration between dates
+    function calculateDuration() {
+        const startDate = startDatePicker.selectedDates[0];
+        const endDate = endDatePicker.selectedDates[0];
+        
+        if (startDate && endDate) {
+            // Calculate difference in days
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both start and end dates
+            
+            document.getElementById('durationText').textContent = `Duration: ${diffDays} day${diffDays !== 1 ? 's' : ''}`;
+        }
+    }
+    
+    // Form validation
+    const form = document.getElementById('leaveForm');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            const startDate = startDatePicker.selectedDates[0];
+            const endDate = endDatePicker.selectedDates[0];
+            
+            if (startDate && endDate && startDate > endDate) {
+                event.preventDefault();
+                alert('End date must be after start date');
+                return false;
+            }
+            
+            // Add loading state to submit button
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Submitting...';
+            }
+            
+            return true;
+        });
+    }
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

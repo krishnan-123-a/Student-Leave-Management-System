@@ -1,0 +1,26 @@
+[build]
+  command = "pip install -r requirements.txt"
+  publish = "app/static"
+
+[build.environment]
+  PYTHON_VERSION = "3.9"
+  FLASK_APP = "run.py"
+  FLASK_ENV = "production"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com;"
+
+[dev]
+  command = "flask run --port=5001"
+  port = 5001

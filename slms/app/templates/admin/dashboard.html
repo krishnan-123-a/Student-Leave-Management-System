@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - SLMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('admin.dashboard') }}">
+                            <i class="bi bi-speedometer2 me-2"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#usersSubmenu" data-bs-toggle="collapse" aria-expanded="false">
+                            <i class="bi bi-people me-2"></i>
+                            Users
+                        </a>
+                        <ul class="collapse" id="usersSubmenu">
+                            <li><a href="{{ url_for('admin.manage_users') }}" class="nav-link">All Users</a></li>
+                            <li><a href="{{ url_for('admin.create_user') }}" class="nav-link">Add New User</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#departmentsSubmenu" data-bs-toggle="collapse" aria-expanded="false">
+                            <i class="bi bi-building me-2"></i>
+                            Departments
+                        </a>
+                        <ul class="collapse" id="departmentsSubmenu">
+                            <li><a href="{{ url_for('admin.manage_departments') }}" class="nav-link">All Departments</a></li>
+                            <li><a href="{{ url_for('admin.create_department') }}" class="nav-link">Add Department</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#coursesSubmenu" data-bs-toggle="collapse" aria-expanded="false">
+                            <i class="bi bi-book me-2"></i>
+                            Courses
+                        </a>
+                        <ul class="collapse" id="coursesSubmenu">
+                            <li><a href="{{ url_for('admin.manage_courses') }}" class="nav-link">All Courses</a></li>
+                            <li><a href="{{ url_for('admin.create_course') }}" class="nav-link">Add Course</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.manage_leaves') }}">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Leave Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.reports') }}">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Reports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.settings') }}">
+                            <i class="bi bi-gear me-2"></i>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Admin Dashboard</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
+                        <i class="bi bi-calendar"></i> This week
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card text-white bg-primary h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Total Users</h6>
+                                    <h2 class="mb-0">{{ user_count or 0 }}</h2>
+                                </div>
+                                <i class="bi bi-people fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="{{ url_for('admin.manage_users') }}">View Details</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-white bg-success h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Active Leaves</h6>
+                                    <h2 class="mb-0">{{ active_leaves or 0 }}</h2>
+                                </div>
+                                <i class="bi bi-calendar-check fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="{{ url_for('admin.manage_leaves') }}">View Details</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-white bg-warning h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Pending Approvals</h6>
+                                    <h2 class="mb-0">{{ pending_approvals or 0 }}</h2>
+                                </div>
+                                <i class="bi bi-clock-history fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="{{ url_for('admin.manage_leaves', status='pending') }}">View Details</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-white bg-info h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Departments</h6>
+                                    <h2 class="mb-0">{{ department_count or 0 }}</h2>
+                                </div>
+                                <i class="bi bi-building fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="{{ url_for('admin.manage_departments') }}">View Details</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-activity me-1"></i>
+                            Recent Activity
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Action</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for activity in recent_activities %}
+                                        <tr>
+                                            <td>{{ activity.user }}</td>
+                                            <td>{{ activity.action }}</td>
+                                            <td>{{ activity.timestamp|time_ago }}</td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="3" class="text-center">No recent activity</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            Upcoming Leaves
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                {% for leave in upcoming_leaves %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">{{ leave.user.full_name }}</h6>
+                                        <small>{{ leave.start_date|format_date('short') }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ leave.leave_type|title }} - {{ leave.reason|truncate(30) }}</p>
+                                    <small class="text-muted">{{ leave.status|title }}</small>
+                                </div>
+                                {% else %}
+                                <div class="text-center p-4 text-muted">
+                                    No upcoming leaves
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{{ url_for('admin.manage_leaves') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Enable sidebar toggle
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+        document.body.classList.toggle('sb-sidenav-toggled');
+        localStorage.setItem('sb|sidebar-toggle', document.body.classList.contains('sb-sidenav-toggled'));
+    });
+</script>
+{% endblock %}

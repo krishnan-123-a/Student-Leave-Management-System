@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Student Leave Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <img src="{{ url_for('static', filename='img/default-avatar.png') }}" 
+                             alt="Profile Picture" 
+                             class="rounded-circle img-thumbnail" 
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+                    <h5 class="card-title">{{ current_user.full_name }}</h5>
+                    <p class="text-muted">{{ current_user.role|title }}</p>
+                    <hr>
+                    <ul class="nav flex-column nav-pills">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="pill" href="#profile" role="tab">
+                                <i class="bi bi-person me-2"></i>Profile
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="pill" href="#settings" role="tab">
+                                <i class="bi bi-gear me-2"></i>Settings
+                            </a>
+                        </li>
+                        {% if current_user.role == 'student' %}
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="pill" href="#leave-history" role="tab">
+                                <i class="bi bi-calendar-check me-2"></i>Leave History
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-body">
+                    <div class="tab-content" id="profileTabsContent">
+                        <!-- Profile Tab -->
+                        <div class="tab-pane fade show active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="mb-0">Profile Information</h4>
+                                <a href="{{ url_for('user.edit_profile') }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-pencil-square"></i> Edit Profile
+                                </a>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>Personal Details</h5>
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Full Name</dt>
+                                        <dd class="col-sm-8">{{ current_user.full_name }}</dd>
+                                        
+                                        <dt class="col-sm-4">Email</dt>
+                                        <dd class="col-sm-8">{{ current_user.email }}</dd>
+                                        
+                                        <dt class="col-sm-4">Phone</dt>
+                                        <dd class="col-sm-8">{{ current_user.phone or 'Not provided' }}</dd>
+                                        
+                                        <dt class="col-sm-4">Date of Birth</dt>
+                                        <dd class="col-sm-8">{{ current_user.date_of_birth.strftime('%B %d, %Y') if current_user.date_of_birth else 'Not provided' }}</dd>
+                                    </dl>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <h5>Academic Information</h5>
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Student ID</dt>
+                                        <dd class="col-sm-8">{{ current_user.student_id or 'N/A' }}</dd>
+                                        
+                                        <dt class="col-sm-4">Department</dt>
+                                        <dd class="col-sm-8">{{ current_user.department.name if current_user.department else 'N/A' }}</dd>
+                                        
+                                        <dt class="col-sm-4">Program</dt>
+                                        <dd class="col-sm-8">{{ current_user.program or 'N/A' }}</dd>
+                                        
+                                        <dt class="col-sm-4">Semester</dt>
+                                        <dd class="col-sm-8">{{ current_user.semester or 'N/A' }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h5>Contact Information</h5>
+                                <dl class="row">
+                                    <dt class="col-sm-2">Address</dt>
+                                    <dd class="col-sm-10">{{ current_user.address or 'Not provided' }}</dd>
+                                    
+                                    <dt class="col-sm-2">Emergency Contact</dt>
+                                    <dd class="col-sm-10">
+                                        {{ current_user.emergency_contact_name or 'Not provided' }}
+                                        {% if current_user.emergency_contact_phone %}
+                                            <br><small class="text-muted">{{ current_user.emergency_contact_phone }}</small>
+                                        {% endif %}
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                        
+                        <!-- Settings Tab -->
+                        <div class="tab-pane fade" id="settings" role="tabpanel" aria-labelledby="settings-tab">
+                            <h4 class="mb-4">Account Settings</h4>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Change Password</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form method="POST" action="{{ url_for('user.change_password') }}">
+                                        {{ password_form.hidden_tag() }}
+                                        
+                                        <div class="mb-3">
+                                            {{ password_form.current_password.label(class="form-label") }}
+                                            {{ password_form.current_password(class="form-control") }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            {{ password_form.new_password.label(class="form-label") }}
+                                            {{ password_form.new_password(class="form-control") }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            {{ password_form.confirm_password.label(class="form-label") }}
+                                            {{ password_form.confirm_password(class="form-control") }}
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-key"></i> Update Password
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Notification Preferences</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form method="POST" action="{{ url_for('user.update_notifications') }}">
+                                        {{ notification_form.hidden_tag() }}
+                                        
+                                        <div class="form-check form-switch mb-3">
+                                            {{ notification_form.email_notifications(class="form-check-input") }}
+                                            {{ notification_form.email_notifications.label(class="form-check-label") }}
+                                            <div class="form-text">Receive email notifications</div>
+                                        </div>
+                                        
+                                        <div class="form-check form-switch mb-3">
+                                            {{ notification_form.sms_notifications(class="form-check-input") }}
+                                            {{ notification_form.sms_notifications.label(class="form-check-label") }}
+                                            <div class="form-text">Receive SMS notifications</div>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-bell"></i> Save Preferences
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Leave History Tab (for students) -->
+                        {% if current_user.role == 'student' %}
+                        <div class="tab-pane fade" id="leave-history" role="tabpanel" aria-labelledby="leave-history-tab">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="mb-0">Leave History</h4>
+                                <a href="{{ url_for('student.apply_leave') }}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Apply for Leave
+                                </a>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Leave ID</th>
+                                            <th>Type</th>
+                                            <th>From</th>
+                                            <th>To</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for leave in leaves %}
+                                        <tr>
+                                            <td>#{{ leave.id }}</td>
+                                            <td>{{ leave.leave_type|title }}</td>
+                                            <td>{{ leave.start_date.strftime('%b %d, %Y') }}</td>
+                                            <td>{{ leave.end_date.strftime('%b %d, %Y') }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if leave.status == 'approved' else 'warning' if leave.status == 'pending' else 'danger' }}">
+                                                    {{ leave.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('student.view_leave', leave_id=leave.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   title="View Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                {% if leave.status == 'pending' %}
+                                                <a href="{{ url_for('student.edit_leave', leave_id=leave.id) }}" 
+                                                   class="btn btn-sm btn-outline-secondary"
+                                                   title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center">No leave applications found.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <nav aria-label="Page navigation" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    {% if pagination.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('user.profile', page=pagination.prev_num, _anchor='leave-history') }}">
+                                            Previous
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in pagination.iter_pages() %}
+                                        {% if page_num %}
+                                            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                                <a class="page-link" href="{{ url_for('user.profile', page=page_num, _anchor='leave-history') }}">
+                                                    {{ page_num }}
+                                                </a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if pagination.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('user.profile', page=pagination.next_num, _anchor='leave-history') }}">
+                                            Next
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+</script>
+{% endblock %}

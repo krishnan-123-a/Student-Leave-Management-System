@@ -1,0 +1,19 @@
+Dear {{ user.first_name }} {{ user.last_name }},
+
+Your leave application has been {{ status_change|lower }}.
+
+Leave Details:
+- Type: {{ leave.leave_type.value|replace('_', ' ')|title }}
+- From: {{ leave.start_date.strftime('%B %d, %Y') }}
+- To: {{ leave.end_date.strftime('%B %d, %Y') }}
+- Reason: {{ leave.reason }}
+
+{% if leave.approver_notes %}
+Notes from {{ leave.approver.get_full_name() if leave.approver else 'the approver' }}:
+{{ leave.approver_notes }}
+{% endif %}
+
+You can view the details of your leave application by logging into your account.
+
+Best regards,
+The SLMS Team
